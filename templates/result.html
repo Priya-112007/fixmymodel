@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Results - FixMyModel</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>FixMyModel — Results</h1>
+
+    <div class="card">
+        <p><strong>Model:</strong> {{ model_name }}</p>
+        <p><strong>Accuracy (Original Dataset):</strong>
+            {{ "%.2f%%"|format(acc_before * 100) if acc_before else "N/A" }}
+        </p>
+
+        {% if acc_after %}
+        <p><strong>Accuracy (Improved Dataset):</strong> {{ "%.2f%%"|format(acc_after * 100) }}
+            {% if acc_after > acc_before %}
+                <span class="badge-on"> ▲ Improved</span>
+            {% elif acc_after < acc_before %}
+                <span style="color:#c0392b;font-weight:600"> ▼ Lower on balanced data</span>
+            {% else %}
+                <span style="color:#888"> = No change</span>
+            {% endif %}
+        </p>
+
+        {% if acc_after < acc_before %}
+        <div class="info-box" style="margin-top:0.8rem">
+            <strong>Why is the improved accuracy lower?</strong><br>
+            The original accuracy was inflated by class imbalance — the model was biased toward
+            predicting the majority class. After SMOTE balancing and removing duplicates, the model
+            must genuinely learn patterns in both classes, giving a more honest test accuracy.
+            A lower number here does <em>not</em> mean the model got worse — it means the
+            evaluation is now fair. Use <strong>Compare Models</strong> to see the full picture.
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <canvas id="chart" height="120"></canvas>
+    </div>
+
+    <a href="/"><button class="btn-back">← Back</button></a>
+</div>
+
+<script>
+    const before = {{ acc_before if acc_before else 0 }};
+    const after  = {{ acc_after  if acc_after  else 0 }};
+
+    new Chart(document.getElementById("chart"), {
+        type: 'bar',
+        data: {
+            labels: ["Original Dataset", "Improved Dataset"],
+            datasets: [{
+                label: "Accuracy",
+                data: [before, after],
+                backgroundColor: ["#FF6F61", "#2a7a4a"]
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 1 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weakness Analysis - FixMyModel</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="container">
+    <h1>FixMyModel — Weakness Analysis</h1>
+
+    <div class="card">
+        <h2>Detected Issues</h2>
+        {% if issues %}
+        <ul class="issue-list">
+            {% for issue in issues %}
+            <li class="{{ 'issue-ok' if 'No significant' in issue else 'issue-bad' }}">
+                {{ '✅' if 'No significant' in issue else '⚠️' }} {{ issue }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+
+    {% if suggestions %}
+    <div class="card">
+        <h2>🛠️ Recommended Fixes</h2>
+        <ul class="fix-list">
+            {% for s in suggestions %}
+            <li>
+                {% if s == 'smote' %}🔁 Apply SMOTE to balance class distribution
+                {% elif s == 'fill_missing' %}🩹 Fill missing values (median/mode imputation)
+                {% elif s == 'drop_duplicates' %}🗑️ Remove duplicate rows
+                {% elif s == 'drop_low_variance' %}✂️ Drop constant/zero-variance features
+                {% elif s == 'clip_outliers' %}📐 Clip outliers using IQR method
+                {% elif s == 'drop_correlated' %}🔗 Remove highly correlated features (>0.95)
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="hint" style="margin-top:1rem">Click <strong>✨ Improve Dataset</strong> to apply all fixes automatically.</p>
+        <form action="/improve" method="POST" style="margin-top:0.8rem">
+            <button type="submit">✨ Improve Dataset Now</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <a href="/"><button class="btn-back">← Back</button></a>
+</div>
+</body>
+</html>
