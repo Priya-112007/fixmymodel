@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Compare - FixMyModel</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>FixMyModel — Model Comparison</h1>
+
+    <div class="card">
+        <canvas id="compareChart" height="130"></canvas>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Model</th>
+                <th>Original Dataset</th>
+                {% if has_improved %}<th>Improved Dataset</th>{% endif %}
+            </tr>
+            {% for name, acc in results.items() %}
+            <tr>
+                <td>{{ name }}</td>
+                <td>{{ "%.2f%%"|format(acc.original * 100) }}</td>
+                {% if has_improved %}
+                <td>
+                    {% if acc.improved is not none %}
+                        {{ "%.2f%%"|format(acc.improved * 100) }}
+                        {% if acc.improved > acc.original %}
+                            <span class="badge-on"> ▲</span>
+                        {% elif acc.improved < acc.original %}
+                            <span style="color:#ff6b6b"> ▼</span>
+                        {% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <a href="/"><button class="btn-back">← Back</button></a>
+</div>
+
+<script>
+    const labels = {{ results.keys() | list | tojson }};
+    const origValues = {{ results.values() | list | map(attribute='original') | list | tojson }};
+    const impValues  = {{ results.values() | list | map(attribute='improved') | list | tojson }};
+    const hasImproved = {{ 'true' if has_improved else 'false' }};
+
+    const datasets = [{
+        label: "Original",
+        data: origValues,
+        backgroundColor: "#2E86AB"
+    }];
+
+    if (hasImproved) {
+        datasets.push({
+            label: "Improved",
+            data: impValues,
+            backgroundColor: "#5ddb8f"
+        });
+    }
+
+    new Chart(document.getElementById("compareChart"), {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            scales: { y: { beginAtZero: true, max: 1 } },
+            plugins: { legend: { display: hasImproved } }
+        }
+    });
+</script>
+</body>
+</html>
