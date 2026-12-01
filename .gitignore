@@ -1,0 +1,22 @@
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+database.db
+
+# Uploaded and generated data
+uploads/
+
+# Environment variables
+.env
+.env.*
+
+# Virtual environments
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
